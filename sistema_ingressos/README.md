@@ -9,23 +9,7 @@ Projeto acadêmico desenvolvido com Django, PostgreSQL, RabbitMQ e Celery. A apl
 - Docker Desktop e Docker Compose (recomendado); ou Python 3.12, PostgreSQL e RabbitMQ.
 - Portas locais 8000, 5432, 5672 e 15672 disponíveis.
 
-## Executar com Docker
 
-1. Extraia o ZIP e abra a pasta `sistema_ingressos` no VS Code.
-2. Copie `.env.example` para `.env`.
-3. No terminal, dentro da pasta, execute:
-
-   ```bash
-   docker compose up --build
-   ```
-
-4. Acesse a aplicação em http://localhost:8000.
-5. Acesse o painel RabbitMQ em http://localhost:15672 (usuário `guest`, senha `guest`).
-6. Em outro terminal, crie o administrador:
-
-   ```bash
-   docker compose exec web python manage.py createsuperuser
-   ```
 
 7. Entre em http://localhost:8000/admin/ e cadastre eventos. O painel de operações fica em http://localhost:8000/painel/.
 
