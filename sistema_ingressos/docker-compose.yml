@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ingressos}
+      POSTGRES_USER: ${POSTGRES_USER:-ingressos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ingressos}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ingressos -d ingressos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    volumes: [".:/app"]
+  worker-pagamentos:
+    build: .
+    command: celery -A config worker -Q pagamentos --hostname=pagamentos@%h --loglevel=INFO --concurrency=1
+    env_file: .env
+    depends_on: [web]
+    volumes: [".:/app"]
+  worker-ingressos:
+    build: .
+    command: celery -A config worker -Q ingressos --hostname=ingressos@%h --loglevel=INFO --concurrency=1
+    env_file: .env
+    depends_on: [web]
+    volumes: [".:/app"]
+  worker-notificacoes:
+    build: .
+    command: celery -A config worker -Q notificacoes --hostname=notificacoes@%h --loglevel=INFO --concurrency=1
+    env_file: .env
+    depends_on: [web]
+    volumes: [".:/app"]
+volumes:
+  postgres_data:
